@@ -1,0 +1,57 @@
+name: Gemini Embedding Batch - Every 6 Hours
+
+on:
+  schedule:
+    # Ejecutar cada 6 horas: 0:00, 6:00, 12:00, 18:00 UTC
+    - cron: '0 */6 * * *'
+  
+  # Permitir ejecución manual
+  workflow_dispatch:
+    inputs:
+      test_mode:
+        description: 'Run in test mode'
+        required: false
+        default: 'false'
+        type: boolean
+
+jobs:
+  gemini-embedding-batch:
+    runs-on: ubuntu-latest
+    
+    env:
+      SUPABASE_URL_: $[{{ secrets.SUPABASE_URL }}
+      SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      
+    steps:
+      - name: ✓ Checkout code
+        uses: actions/checkout@v4
+      
+      - name: ✓ Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+        
+      - name: if Execute Gemini Batch Processor
+        id: batch-execution
+        run: |
+          echo "🚀 Iniciando batch de embeddings con Gemini..."
+          
+          # Ejecutar Edge Function
+          echo "💡 Llamando a Supabase Edge Function..."
+          response=$(curl -s -X POST \
+            "https://ibnsouhrnvglisvhvygb.supabase.co/functions/v1/gemini-test-simple" \
+            -H "Authorization: Bearer $SUPABASE_KEY" \
+            -H "Content-Type: application/json")
+          
+          echo "∅�ℌ Resultado:"
+          echo "$response" | jq .
+          
+          # Verificar errores
+          if echo "$response" | jq -e '.success == false' 2>/dev/null; then
+            echo "â️ Error en batch de embeddings"
+            exit 1
+          fi
+          
+          echo "
+ ��a� Prueba de sistema completada exitosamente!"
