@@ -7,6 +7,7 @@ import QueryProvider from './src/providers/QueryProvider';
 import { AuthProvider } from './src/contexts/AuthContext';
 import AppNavigator from './src/navigation/AppNavigator';
 
+// Entry point
 export default function App() {
   return (
     <SafeAreaProvider>
